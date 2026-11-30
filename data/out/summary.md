@@ -1,6 +1,6 @@
 # Structural rank-climber summary
 
-Dataset: CMC weekly top-200 snapshots, 2024-06-02 to 2026-11-29 (292 snapshots, 392 coins post-filter).
+Dataset: CMC weekly top-200 snapshots, 2024-06-02 to 2026-11-30 (293 snapshots, 392 coins post-filter).
 
 Bear window used for relative-strength screen: 2025-10-05 to 2026-11-21 (top-200 mcap drop -56.0%).
 
@@ -9,22 +9,22 @@ Bear window used for relative-strength screen: 2025-10-05 to 2026-11-21 (top-200
 ### JST (JUST)
 
 - First seen in dataset: 2024-06-16 at rank 200
-- Best rank reached: 49
+- Best rank reached: 48
 - Worst rank reached: 200
-- Current rank (2026-11-29): 49
-- Full-window rank delta: +151
+- Current rank (2026-11-30): 48
+- Full-window rank delta: +152
 - Bear-window rank delta (2025-10-05 -> 2026-11-21): +116  (rank 165 -> 49)
-- Weeks present: 290
+- Weeks present: 291
 
 ### STABLE (Stable)
 
 - First seen in dataset: 2025-12-21 at rank 154
 - Best rank reached: 54
 - Worst rank reached: 154
-- Current rank (2026-11-29): 82
+- Current rank (2026-11-30): 82
 - Full-window rank delta: +72
 - Bear-window rank delta (2025-10-05 -> 2026-11-21): +70  (rank 154 -> 84)
-- Weeks present: 211
+- Weeks present: 212
 - Note: current rank is 28 below best historical. Possible quiet-accumulator.
 
 ### KITE (Kite)
@@ -32,30 +32,30 @@ Bear window used for relative-strength screen: 2025-10-05 to 2026-11-21 (top-200
 - First seen in dataset: 2025-11-16 at rank 197
 - Best rank reached: 77
 - Worst rank reached: 197
-- Current rank (2026-11-29): 84
-- Full-window rank delta: +113
+- Current rank (2026-11-30): 89
+- Full-window rank delta: +108
 - Bear-window rank delta (2025-10-05 -> 2026-11-21): +112  (rank 197 -> 85)
-- Weeks present: 216
+- Weeks present: 217
 
 ### 币安人生 (币安人生)
 
 - First seen in dataset: 2026-01-11 at rank 189
 - Best rank reached: 65
 - Worst rank reached: 200
-- Current rank (2026-11-29): 81
-- Full-window rank delta: +108
+- Current rank (2026-11-30): 78
+- Full-window rank delta: +111
 - Bear-window rank delta (2025-10-05 -> 2026-11-21): +110  (rank 189 -> 79)
-- Weeks present: 201
+- Weeks present: 202
 
 ### DCR (Decred)
 
 - First seen in dataset: 2024-06-09 at rank 196
 - Best rank reached: 79
 - Worst rank reached: 200
-- Current rank (2026-11-29): 116
+- Current rank (2026-11-30): 116
 - Full-window rank delta: +80
 - Bear-window rank delta (2025-10-05 -> 2026-11-21): +52  (rank 166 -> 114)
-- Weeks present: 262
+- Weeks present: 263
 - Note: current rank is 37 below best historical. Possible quiet-accumulator.
 
 ### PIEVERSE (Pieverse)
@@ -63,49 +63,48 @@ Bear window used for relative-strength screen: 2025-10-05 to 2026-11-21 (top-200
 - First seen in dataset: 2026-05-10 at rank 154
 - Best rank reached: 50
 - Worst rank reached: 154
-- Current rank (2026-11-29): 50
-- Full-window rank delta: +104
+- Current rank (2026-11-30): 51
+- Full-window rank delta: +103
 - Bear-window rank delta (2025-10-05 -> 2026-11-21): +98  (rank 154 -> 56)
-- Weeks present: 191
-
-### KMNO (Kamino Finance)
-
-- First seen in dataset: 2025-09-21 at rank 188
-- Best rank reached: 116
-- Worst rank reached: 200
-- Current rank (2026-11-29): 137
-- Full-window rank delta: +51
-- Bear-window rank delta (2025-10-05 -> 2026-11-21): +52  (rank 189 -> 137)
-- Weeks present: 196
-- Note: current rank is 21 below best historical. Possible quiet-accumulator.
+- Weeks present: 192
 
 ### AKT (Akash Network)
 
 - First seen in dataset: 2024-06-02 at rank 82
 - Best rank reached: 72
 - Worst rank reached: 200
-- Current rank (2026-11-29): 135
-- Full-window rank delta: -53
+- Current rank (2026-11-30): 132
+- Full-window rank delta: -50
 - Bear-window rank delta (2025-10-05 -> 2026-11-21): +54  (rank 179 -> 125)
-- Weeks present: 286
-- Note: current rank is 63 below best historical. Possible quiet-accumulator.
+- Weeks present: 287
+- Note: current rank is 60 below best historical. Possible quiet-accumulator.
 
 ### MORPHO (Morpho)
 
 - First seen in dataset: 2024-12-22 at rank 186
 - Best rank reached: 50
 - Worst rank reached: 186
-- Current rank (2026-11-29): 56
+- Current rank (2026-11-30): 56
 - Full-window rank delta: +130
 - Bear-window rank delta (2025-10-05 -> 2026-11-21): +57  (rank 114 -> 57)
-- Weeks present: 263
+- Weeks present: 264
 
 ### DASH (Dash)
 
 - First seen in dataset: 2024-06-02 at rank 196
 - Best rank reached: 60
 - Worst rank reached: 196
-- Current rank (2026-11-29): 78
-- Full-window rank delta: +118
+- Current rank (2026-11-30): 77
+- Full-window rank delta: +119
 - Bear-window rank delta (2025-10-05 -> 2026-11-21): +51  (rank 133 -> 82)
-- Weeks present: 292
+- Weeks present: 293
+
+### VVV (Venice Token)
+
+- First seen in dataset: 2026-03-15 at rank 119
+- Best rank reached: 47
+- Worst rank reached: 119
+- Current rank (2026-11-30): 49
+- Full-window rank delta: +70
+- Bear-window rank delta (2025-10-05 -> 2026-11-21): +67  (rank 119 -> 52)
+- Weeks present: 200

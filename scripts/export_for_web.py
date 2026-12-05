@@ -626,6 +626,18 @@ def main():
         "summaryMd": summary_md,
     }
 
+    # Carry the AI notes over from the previous web.json. This export rebuilds
+    # the file from scratch, so without this a failed generate_insights step
+    # afterwards leaves the site with no notes at all.
+    if TARGET.exists():
+        try:
+            prev = json.loads(TARGET.read_text())
+        except Exception:
+            prev = {}
+        for key in ("insights", "insightsGeneratedAt"):
+            if prev.get(key):
+                doc[key] = prev[key]
+
     TARGET.write_text(json.dumps(doc, default=str))
     size_kb = TARGET.stat().st_size / 1024
     print(f"wrote {TARGET}  ({size_kb:,.1f} KB)")

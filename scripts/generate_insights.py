@@ -381,7 +381,7 @@ def main():
     doc = json.loads(WEB_JSON.read_text())
 
     if not API_KEY:
-        print("warning: GEMINI_API_KEY not set, writing empty insights")
+        print("warning: GEMINI_API_KEY not set, existing notes will be kept")
 
     builders = [
         ("home", build_home_msg),
@@ -400,30 +400,42 @@ def main():
     only_env = os.environ.get("INSIGHTS_ONLY", "").strip()
     only = {s.strip() for s in only_env.split(",") if s.strip()} if only_env else None
 
-    insights = dict(doc.get("insights") or {}) if only else {}
-    # Per-insight UTC generation timestamps, preserved alongside the text for
-    # any note we're NOT regenerating this run. Lets each Analyst note show its
-    # own real "written at" time instead of the (every-2h) data-publish time.
-    stamps = dict(doc.get("insightsGeneratedAt") or {}) if only else {}
+    # Always start from the existing notes + their timestamps. A failed call
+    # (quota, billing, outage) must KEEP the last good note rather than blank it:
+    # overwriting with "" is what wiped every summary off the site for a month
+    # when the Gemini credits ran out (HTTP 402) in Nov 2026.
+    insights = dict(doc.get("insights") or {})
+    stamps = dict(doc.get("insightsGeneratedAt") or {})
     if only:
         print(f"INSIGHTS_ONLY active: regenerating {sorted(only)}, "
               f"preserving {sorted(set(l for l, _ in builders) - only)}")
 
+    attempted = failed = 0
     for label, builder in builders:
         if only and label not in only:
             continue
+        attempted += 1
         msg = builder(doc)
         text = call_gemini(msg, label)
         if text:
             print(f"  [{label}] {len(text.split())} words")
+            insights[label] = text
             stamps[label] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        insights[label] = text
+        else:
+            failed += 1
+            print(f"  [{label}] generation failed, keeping previous note "
+                  f"(from {stamps.get(label, 'never')})")
 
     doc["insights"] = insights
     doc["insightsGeneratedAt"] = stamps
     WEB_JSON.write_text(json.dumps(doc, default=str))
     nonempty = sum(1 for v in insights.values() if v)
     print(f"wrote {WEB_JSON} with {nonempty}/4 insights populated")
+    # Fail loudly when every call failed, so the run goes red and GitHub emails
+    # you, instead of reporting success while nothing was generated.
+    if attempted and failed == attempted:
+        print(f"ERROR: all {attempted} insight calls failed; see HTTP errors above")
+        return 1
     return 0
 
 

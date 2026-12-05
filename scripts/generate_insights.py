@@ -1,16 +1,23 @@
 """
-Generate analyst-voice insights for 4 pages using Gemini Flash.
+Generate analyst-voice insights for 4 pages.
 
-Runs as part of the daily refresh, after export_for_web.py has written web.json.
-Adds an `insights` top-level field with 4 plain-text strings:
-  insights.home / movements / trending / narratives
+Provider: Groq (free tier, OpenAI-compatible) first, Gemini as fallback.
+Gemini's prepaid credits ran out in Nov 2026 (HTTP 402) and blanked the site,
+so the primary path is now the free Groq key; Gemini only runs if Groq fails
+and its key is still set.
 
-Failure-safe: missing API key, network errors, quota issues all degrade
-gracefully to empty strings. The pipeline never breaks on AI failure.
+Runs after export_for_web.py / refresh writes web.json. Writes:
+  insights.home / movements / trending / narratives   (plain text)
+  insightsGeneratedAt.<key>                           (UTC stamp per note)
+  news                                                (headlines fed to the AI)
+
+Failure-safe: a failed call keeps the previous note; the run exits 1 only when
+every call failed, so the workflow goes red instead of silently succeeding.
 """
 from __future__ import annotations
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -20,6 +27,11 @@ import requests
 
 ROOT = Path(__file__).parent.parent
 WEB_JSON = ROOT / "data" / "web.json"
+
+GROQ_KEY = os.environ.get("GROQ_API_KEY")
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
+GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
+
 API_KEY = os.environ.get("GEMINI_API_KEY")
 ENDPOINT = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
@@ -88,6 +100,114 @@ def call_gemini(user_msg: str, label: str) -> str:
             if attempt < RETRIES:
                 time.sleep(3 * attempt)
     return ""
+
+
+GROQ_RETRIES = 5
+
+
+def _clean(text: str) -> str:
+    """Enforce the no-em-dash voice rule in code (models occasionally ignore it)
+    and normalise the non-breaking hyphens gpt-oss likes to emit."""
+    text = re.sub(r"\s*—\s*", ", ", text)  # em dash only; en dash is used in ranges
+    return text.replace("‑", "-").replace(" ", " ")
+
+
+def _groq_wait(r) -> float:
+    """Seconds to wait after a Groq 429, from x-ratelimit-reset-tokens
+    (e.g. '51.495s' or '1m2.5s'), falling back to retry-after, capped at 65s."""
+    raw = r.headers.get("x-ratelimit-reset-tokens", "")
+    secs = 0.0
+    m = re.fullmatch(r"(?:(\d+)m)?([\d.]+)s", raw.strip())
+    if m:
+        secs = int(m.group(1) or 0) * 60 + float(m.group(2))
+    if secs <= 0:
+        try:
+            secs = float(r.headers.get("retry-after", 0))
+        except ValueError:
+            secs = 0.0
+    return min(max(secs + 2, 10), 65)
+
+
+def call_groq(user_msg: str, label: str) -> str:
+    """Groq chat completion (OpenAI-compatible). Empty string on any failure."""
+    if not GROQ_KEY:
+        return ""
+    body = {
+        "model": GROQ_MODEL,
+        "messages": [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": user_msg},
+        ],
+        # 0.4, not 0.75: at higher temps gpt-oss invented news causes that were
+        # not in the headlines (e.g. an "Algorand upgrade") during testing.
+        "temperature": 0.4,
+        "max_completion_tokens": 1024,
+        # gpt-oss is a reasoning model; low effort keeps the budget for the note.
+        "reasoning_effort": "low",
+    }
+    headers = {"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"}
+    attempts = GROQ_RETRIES
+    for attempt in range(1, attempts + 1):
+        try:
+            r = requests.post(GROQ_ENDPOINT, json=body, headers=headers, timeout=TIMEOUT)
+            if r.status_code == 429 and attempt < attempts:
+                # Free tier is 8k tokens/min and each note is ~2k, so back-to-back
+                # notes hit it. Groq's retry-after / "try again in 600ms" are too
+                # optimistic for our request size; x-ratelimit-reset-tokens is the
+                # real time until the token budget refills.
+                wait = _groq_wait(r)
+                print(f"  [{label}] groq rate-limited, waiting {wait:.0f}s "
+                      f"(attempt {attempt}/{attempts})")
+                time.sleep(wait)
+                continue
+            if r.status_code != 200:
+                print(f"  [{label}] groq HTTP {r.status_code}: {r.text[:200]}")
+                if attempt < attempts and r.status_code >= 500:
+                    time.sleep(5 * attempt)
+                    continue
+                return ""
+            text = (r.json()["choices"][0]["message"].get("content") or "").strip()
+            if not text:
+                print(f"  [{label}] groq empty response")
+            return _clean(text)
+        except Exception as e:
+            print(f"  [{label}] groq attempt {attempt} failed: {e}")
+            if attempt < RETRIES:
+                time.sleep(3 * attempt)
+    return ""
+
+
+def call_llm(user_msg: str, label: str) -> str:
+    """Groq first (free), Gemini as fallback."""
+    text = call_groq(user_msg, label)
+    if text:
+        return text
+    if API_KEY:
+        if GROQ_KEY:
+            print(f"  [{label}] falling back to Gemini")
+        return call_gemini(user_msg, label)
+    return ""
+
+
+# --- news ----------------------------------------------------------------------
+
+
+def _news_block(doc: dict, limit: int = 15) -> str | None:
+    items = ((doc.get("news") or {}).get("items") or [])[:limit]
+    if not items:
+        return None
+    lines = ["Recent market headlines (last 24h, newest first):"]
+    lines += [f"  - [{n['source']}] {n['title']}" for n in items]
+    return "\n".join(lines)
+
+
+_NEWS_RULE = (
+    " Use the headlines to explain WHY the market or a coin moved. Every cause, event, "
+    "filing, upgrade or partnership you mention must appear in one of the headline "
+    "lines above; you may name the outlet. Never invent, infer or embellish an event "
+    "that is not listed. If no headline explains a coin's move, say plainly that the "
+    "move has no news driver."
+)
 
 
 # --- per-page data slice builders ----------------------------------------------
@@ -197,7 +317,8 @@ def build_home_msg(doc: dict) -> str:
         for sym, m, c30, c24 in sustained_risers:
             lines.append(f"  {_coin_label(sym, nm)}: rank {m['currentRank']}, "
                          f"+{m['d7']} (7d), +{m['d30']} (30d), "
-                         f"on CG trending {c30}× in 30d, still {c24}× in last 24h")
+                         f"seen on CG trending in {c30} of the 30-min snapshots over 30d "
+                         f"({c24} in the last 24h; these are appearance counts, not multipliers)")
         lines.append("")
 
     lines.append("Biggest float overhang (lowest MC/FDV, hard-capped only):")
@@ -206,13 +327,16 @@ def build_home_msg(doc: dict) -> str:
         if mc_fdv is not None:
             lines.append(f"  {r['symbol']}: float {mc_fdv*100:.1f}%, rank {r.get('end_rank','?')}")
     lines.append("")
+    nb = _news_block(doc)
+    if nb:
+        lines += [nb, ""]
     lines.append("Question: What mattered in the last 24h to 7d across rank movement and float? "
                  "Pick the one or two real stories. Be specific. "
                  "If the 'Sustained CG-trending AND climbing' list above has entries, "
                  "lead with those — that intersection (persistent attention + rank lift "
                  "both short and long term) is the highest-conviction signal we surface. "
                  "Name those coins by symbol and say what their setup is. "
-                 + _REL_STRENGTH_RULE)
+                 + _REL_STRENGTH_RULE + (_NEWS_RULE if nb else ""))
     return "\n".join(lines)
 
 
@@ -245,10 +369,13 @@ def build_movements_msg(doc: dict) -> str:
     lines.append("Top 10 persistent decliners:")
     lines.extend(fmt_rows(tables.get("persistentDecliners", [])[:10]))
     lines.append("")
+    nb = _news_block(doc)
+    if nb:
+        lines += [nb, ""]
     lines.append("Question: What patterns or narratives explain these moves? "
                  "Pick one or two stories worth telling. Mention specific coins by symbol. "
                  "Flag any stale coins (likely delisted or nuked) explicitly. "
-                 + _REL_STRENGTH_RULE)
+                 + _REL_STRENGTH_RULE + (_NEWS_RULE if nb else ""))
     return "\n".join(lines)
 
 
@@ -329,6 +456,9 @@ def build_trending_msg(doc: dict) -> str:
                 lines.append(f"  {c['symbol']}: CMC {c['cmc']['d1']}, CG 0")
         lines.append("")
 
+    nb = _news_block(doc)
+    if nb:
+        lines += [nb, ""]
     lines.append("Question: What's heating up vs what's rolling over on CEX trending lists? "
                  "Distinguish sustained attention from single-event pumps. "
                  "Use the CG persistence + CG vs CMC divergence data above. "
@@ -337,7 +467,9 @@ def build_trending_msg(doc: dict) -> str:
                  "for months. CRITICAL CONSTRAINT: we currently do NOT have Twitter, "
                  "general 'social media' or 'social sentiment' data. Do not speak about "
                  "'social silence', 'social loudness', or 'X buzz' at all. Stay strictly "
-                 "on CG and CMC trending evidence.")
+                 "on CG and CMC trending evidence"
+                 + (", plus the news headlines above for why a coin is trending."
+                    + _NEWS_RULE if nb else "."))
     return "\n".join(lines)
 
 
@@ -380,8 +512,25 @@ def main():
         return 1
     doc = json.loads(WEB_JSON.read_text())
 
-    if not API_KEY:
-        print("warning: GEMINI_API_KEY not set, existing notes will be kept")
+    if not GROQ_KEY and not API_KEY:
+        print("warning: no GROQ_API_KEY or GEMINI_API_KEY set, existing notes will be kept")
+    print(f"provider: {'groq ' + GROQ_MODEL if GROQ_KEY else 'gemini'}"
+          f"{' (gemini fallback)' if GROQ_KEY and API_KEY else ''}")
+
+    # Fetch headlines once per run; keep the previous set if every feed fails.
+    try:
+        from fetch_news import fetch_headlines
+        items = fetch_headlines(hours=24, limit=20)
+    except Exception as e:
+        print(f"news fetch failed: {e}")
+        items = []
+    if items:
+        doc["news"] = {
+            "fetchedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "items": items,
+        }
+    print(f"news: {len(items)} headlines"
+          + ("" if items else " (keeping previous set)"))
 
     builders = [
         ("home", build_home_msg),
@@ -416,7 +565,7 @@ def main():
             continue
         attempted += 1
         msg = builder(doc)
-        text = call_gemini(msg, label)
+        text = call_llm(msg, label)
         if text:
             print(f"  [{label}] {len(text.split())} words")
             insights[label] = text

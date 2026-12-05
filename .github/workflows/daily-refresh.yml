@@ -51,8 +51,9 @@ jobs:
           TRENDING_DIR: ${{ github.workspace }}/trending-data-checkout/data/trending
         run: python scripts/export_for_web.py
 
-      - name: Generate AI insights (Gemini Flash)
+      - name: Generate AI insights (Groq, Gemini fallback) + news
         env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scripts/generate_insights.py
         continue-on-error: true

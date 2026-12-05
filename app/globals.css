@@ -10,6 +10,7 @@
   --accent: #67e8a3;
   --warn: #f7c668;
   --danger: #f97373;
+  --coin: #7dd3fc; /* coin symbols in analyst notes; blue so it doesn't read as "up" */
 }
 
 body {

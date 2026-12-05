@@ -1,14 +1,47 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+
 type Props = {
   text: string | undefined | null;
   generatedAt?: string;
+  // Tracked coin symbols (nameMap keys). Matches in the note are highlighted and
+  // linked to the coin page so the names stand out from the prose.
+  symbols?: string[];
 };
+
+function escapeRe(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Exact, case-sensitive symbol matches only, so prose words ("move", "pump") never
+// match tokens named MOVE / PUMP. One-letter symbols (A, O, S...) are skipped:
+// too likely to be ordinary words. Longest first so "BTCB" wins over "BTC".
+function highlight(text: string, symbols?: string[]): ReactNode {
+  const list = (symbols ?? []).filter((s) => s.length >= 2).sort((a, b) => b.length - a.length);
+  if (!list.length) return text;
+  const re = new RegExp(`(?<![A-Za-z0-9])(${list.map(escapeRe).join("|")})(?![A-Za-z0-9])`, "g");
+  // split() with one capture group puts the matched symbols at odd indices
+  return text.split(re).map((part, i) =>
+    i % 2 === 1 ? (
+      <Link
+        key={i}
+        href={`/coin/${encodeURIComponent(part)}`}
+        className="font-mono font-semibold text-[var(--coin)] hover:underline"
+      >
+        {part}
+      </Link>
+    ) : (
+      part
+    ),
+  );
+}
 
 /**
  * Renders an AI-generated analyst note. Conditionally rendered only if the
  * text string is non-empty, so missing/failed-generation insights silently
  * disappear from the page rather than showing an empty box.
  */
-export default function InsightCard({ text, generatedAt }: Props) {
+export default function InsightCard({ text, generatedAt, symbols }: Props) {
   if (!text || !text.trim()) return null;
 
   // generatedAt is a UTC ISO string (…Z). Slice the parts directly rather than
@@ -32,7 +65,7 @@ export default function InsightCard({ text, generatedAt }: Props) {
         )}
       </div>
       <p className="text-sm leading-relaxed text-[var(--fg)] whitespace-pre-wrap">
-        {text}
+        {highlight(text, symbols)}
       </p>
     </section>
   );

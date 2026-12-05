@@ -80,7 +80,7 @@ export default function Home() {
         <CoinSearch nameMap={nameMap} />
       </header>
 
-      <InsightCard text={insights?.home} generatedAt={insightsGeneratedAt?.home ?? meta.generatedAt} />
+      <InsightCard text={insights?.home} generatedAt={insightsGeneratedAt?.home ?? meta.generatedAt} symbols={Object.keys(nameMap)} />
 
       <MarketStrip market={market} variant="block" />
 

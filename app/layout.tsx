@@ -66,7 +66,8 @@ const datasetSchema = {
   ],
   creator: {
     "@type": "Person",
-    name: "Udipta",
+    name: "Udipta Basumatari",
+    url: "https://udipta.com",
   },
   license: "https://opensource.org/license/mit",
   isAccessibleForFree: true,
@@ -88,7 +89,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MarketStrip market={market} variant="strip" />
         <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
         <footer className="mx-auto max-w-7xl px-4 py-8 text-xs text-[var(--fg-dim)] border-t border-[var(--border)] mt-12">
-          Data from CoinMarketCap weekly historical snapshots and CoinGecko trending. Personal use only.
+          Data from CoinMarketCap weekly historical snapshots and CoinGecko trending. Personal use only. Built by{" "}
+          <a href="https://udipta.com" rel="me noopener" className="underline underline-offset-2">Udipta Basumatari</a>.
         </footer>
         <script
           type="application/ld+json"

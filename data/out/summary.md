@@ -1,6 +1,6 @@
 # Structural rank-climber summary
 
-Dataset: CMC weekly top-200 snapshots, 2024-06-02 to 2026-12-31 (323 snapshots, 398 coins post-filter).
+Dataset: CMC weekly top-200 snapshots, 2024-06-02 to 2027-01-01 (324 snapshots, 398 coins post-filter).
 
 Bear window used for relative-strength screen: 2025-10-05 to 2026-12-16 (top-200 mcap drop -65.2%).
 
@@ -11,21 +11,21 @@ Bear window used for relative-strength screen: 2025-10-05 to 2026-12-16 (top-200
 - First seen in dataset: 2025-11-16 at rank 197
 - Best rank reached: 77
 - Worst rank reached: 197
-- Current rank (2026-12-31): 105
-- Full-window rank delta: +92
+- Current rank (2027-01-01): 102
+- Full-window rank delta: +95
 - Bear-window rank delta (2025-10-05 -> 2026-12-16): +87  (rank 197 -> 110)
-- Weeks present: 247
-- Note: current rank is 28 below best historical. Possible quiet-accumulator.
+- Weeks present: 248
+- Note: current rank is 25 below best historical. Possible quiet-accumulator.
 
 ### JST (JUST)
 
 - First seen in dataset: 2024-06-16 at rank 200
 - Best rank reached: 42
 - Worst rank reached: 200
-- Current rank (2026-12-31): 45
+- Current rank (2027-01-01): 45
 - Full-window rank delta: +155
 - Bear-window rank delta (2025-10-05 -> 2026-12-16): +120  (rank 165 -> 45)
-- Weeks present: 321
+- Weeks present: 322
 
 ### O (o1.exchange)
 
@@ -43,30 +43,30 @@ Bear window used for relative-strength screen: 2025-10-05 to 2026-12-16 (top-200
 - First seen in dataset: 2026-01-11 at rank 189
 - Best rank reached: 65
 - Worst rank reached: 200
-- Current rank (2026-12-31): 69
-- Full-window rank delta: +120
+- Current rank (2027-01-01): 68
+- Full-window rank delta: +121
 - Bear-window rank delta (2025-10-05 -> 2026-12-16): +116  (rank 189 -> 73)
-- Weeks present: 232
+- Weeks present: 233
 
 ### PIEVERSE (Pieverse)
 
 - First seen in dataset: 2026-05-10 at rank 154
 - Best rank reached: 39
 - Worst rank reached: 154
-- Current rank (2026-12-31): 47
+- Current rank (2027-01-01): 47
 - Full-window rank delta: +107
 - Bear-window rank delta (2025-10-05 -> 2026-12-16): +113  (rank 154 -> 41)
-- Weeks present: 222
+- Weeks present: 223
 
 ### STABLE (Stable)
 
 - First seen in dataset: 2025-12-21 at rank 154
 - Best rank reached: 54
 - Worst rank reached: 154
-- Current rank (2026-12-31): 100
+- Current rank (2027-01-01): 100
 - Full-window rank delta: +54
 - Bear-window rank delta (2025-10-05 -> 2026-12-16): +56  (rank 154 -> 98)
-- Weeks present: 242
+- Weeks present: 243
 - Note: current rank is 46 below best historical. Possible quiet-accumulator.
 
 ### DCR (Decred)
@@ -74,32 +74,32 @@ Bear window used for relative-strength screen: 2025-10-05 to 2026-12-16 (top-200
 - First seen in dataset: 2024-06-09 at rank 196
 - Best rank reached: 79
 - Worst rank reached: 200
-- Current rank (2026-12-31): 123
-- Full-window rank delta: +73
+- Current rank (2027-01-01): 126
+- Full-window rank delta: +70
 - Bear-window rank delta (2025-10-05 -> 2026-12-16): +48  (rank 166 -> 118)
-- Weeks present: 293
-- Note: current rank is 44 below best historical. Possible quiet-accumulator.
+- Weeks present: 294
+- Note: current rank is 47 below best historical. Possible quiet-accumulator.
 
 ### ICNT (Impossible Cloud Network)
 
 - First seen in dataset: 2026-04-05 at rank 200
 - Best rank reached: 130
 - Worst rank reached: 200
-- Current rank (2026-12-31): 185
-- Full-window rank delta: +15
+- Current rank (2027-01-01): 188
+- Full-window rank delta: +12
 - Bear-window rank delta (2025-10-05 -> 2026-12-16): +61  (rank 200 -> 139)
-- Weeks present: 49
-- Note: current rank is 55 below best historical. Possible quiet-accumulator.
+- Weeks present: 50
+- Note: current rank is 58 below best historical. Possible quiet-accumulator.
 
 ### LUNC (Terra Classic)
 
 - First seen in dataset: 2024-06-02 at rank 118
 - Best rank reached: 84
 - Worst rank reached: 190
-- Current rank (2026-12-31): 108
+- Current rank (2027-01-01): 108
 - Full-window rank delta: +10
 - Bear-window rank delta (2025-10-05 -> 2026-12-16): +68  (rank 173 -> 105)
-- Weeks present: 323
+- Weeks present: 324
 - Note: current rank is 24 below best historical. Possible quiet-accumulator.
 
 ### MORPHO (Morpho)
@@ -107,7 +107,7 @@ Bear window used for relative-strength screen: 2025-10-05 to 2026-12-16 (top-200
 - First seen in dataset: 2024-12-22 at rank 186
 - Best rank reached: 48
 - Worst rank reached: 186
-- Current rank (2026-12-31): 50
-- Full-window rank delta: +136
+- Current rank (2027-01-01): 51
+- Full-window rank delta: +135
 - Bear-window rank delta (2025-10-05 -> 2026-12-16): +61  (rank 114 -> 53)
-- Weeks present: 294
+- Weeks present: 295
